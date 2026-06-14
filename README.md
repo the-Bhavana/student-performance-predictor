@@ -4,6 +4,8 @@ Built end-to-end from data preprocessing to an interactive web application, this
 
 ## The Core Question
 Can everyday behavioural factors such as study habits, attendance, and educational support meaningfully predict academic outcomes?
+## Live Demo
+https://student-performance-predictor-alpha.vercel.app/
 
 ## Inputs
 - Study hours per day
