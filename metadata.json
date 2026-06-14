@@ -1,0 +1,130 @@
+{
+  "model_name": "Ridge Regression",
+  "r2": 0.8727,
+  "mae": 3.8321,
+  "rmse": 4.8186,
+  "cv_r2_mean": 0.8635,
+  "cv_r2_std": 0.0062,
+  "train_size": 4000,
+  "test_size": 1000,
+  "total_rows": 5000,
+  "numerical": [
+    "Age",
+    "Class",
+    "Study_Hours_Per_Day",
+    "Attendance_Percentage",
+    "Previous_Year_Score"
+  ],
+  "categorical": [
+    "Gender",
+    "Parental_Education",
+    "Internet_Access",
+    "Extracurricular_Activities"
+  ],
+  "target": "Academic_Score",
+  "all_model_results": {
+    "Ridge Regression": {
+      "r2": 0.8727,
+      "mae": 3.8321,
+      "rmse": 4.8186,
+      "cv_mean": 0.8635,
+      "cv_std": 0.0062
+    },
+    "Gradient Boosting": {
+      "r2": 0.8587,
+      "mae": 4.0552,
+      "rmse": 5.0776,
+      "cv_mean": 0.8471,
+      "cv_std": 0.0083
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Study_Hours_Per_Day",
+      "importance": 10.9834
+    },
+    {
+      "feature": "Attendance_Percentage",
+      "importance": 4.2336
+    },
+    {
+      "feature": "Previous_Year_Score",
+      "importance": 3.1486
+    },
+    {
+      "feature": "Parental_Education_High School",
+      "importance": 1.8753
+    },
+    {
+      "feature": "Parental_Education_Postgraduate",
+      "importance": 1.7447
+    },
+    {
+      "feature": "Internet_Access_No",
+      "importance": 1.4413
+    },
+    {
+      "feature": "Internet_Access_Yes",
+      "importance": 1.4413
+    },
+    {
+      "feature": "Extracurricular_Activities_Yes",
+      "importance": 0.8479
+    },
+    {
+      "feature": "Extracurricular_Activities_No",
+      "importance": 0.8479
+    },
+    {
+      "feature": "Class",
+      "importance": 0.1709
+    }
+  ],
+  "cat_options": {
+    "Gender": [
+      "Male",
+      "Female"
+    ],
+    "Parental_Education": [
+      "High School",
+      "Graduate",
+      "Postgraduate"
+    ],
+    "Internet_Access": [
+      "Yes",
+      "No"
+    ],
+    "Extracurricular_Activities": [
+      "Yes",
+      "No"
+    ]
+  },
+  "target_stats": {
+    "min": 35.0,
+    "max": 98.0,
+    "mean": 73.3,
+    "std": 13.41
+  },
+  "feature_ranges": {
+    "Age": [
+      14,
+      19
+    ],
+    "Class": [
+      9,
+      12
+    ],
+    "Study_Hours_Per_Day": [
+      0.5,
+      6.0
+    ],
+    "Attendance_Percentage": [
+      50,
+      100
+    ],
+    "Previous_Year_Score": [
+      40,
+      95
+    ]
+  }
+}

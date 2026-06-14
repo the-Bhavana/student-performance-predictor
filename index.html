@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>GradeIQ – Student Academic Performance Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ═══════════════════════════════════════════════════════
+     TOKENS
+  ═══════════════════════════════════════════════════════ */
+  :root {
+    --primary:   #0F766E;
+    --primary-d: #0D6560;
+    --secondary: #14B8A6;
+    --accent:    #5EEAD4;
+    --bg:        #F7FAF9;
+    --surface:   rgba(255,255,255,0.72);
+    --surface-s: rgba(255,255,255,0.92);
+    --border:    rgba(15,118,110,0.10);
+    --border-s:  rgba(255,255,255,0.60);
+    --text:      #1E293B;
+    --muted:     #64748B;
+    --muted-l:   #94A3B8;
+    --success:   #059669;
+    --success-l: #ECFDF5;
+    --warn:      #D97706;
+    --warn-l:    #FFFBEB;
+    --error:     #DC2626;
+    --error-l:   #FEF2F2;
+    --info:      #2563EB;
+    --info-l:    #EFF6FF;
+    --mono:      'DM Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+    --r-sm:      8px;
+    --r-md:      14px;
+    --r-lg:      20px;
+    --r-xl:      28px;
+    --shadow-sm: 0 1px 3px rgba(15,118,110,0.06), 0 1px 2px rgba(15,118,110,0.04);
+    --shadow-md: 0 4px 16px rgba(15,118,110,0.08), 0 2px 6px rgba(15,118,110,0.05);
+    --shadow-lg: 0 12px 40px rgba(15,118,110,0.12), 0 4px 12px rgba(15,118,110,0.07);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     RESET
+  ═══════════════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: linear-gradient(135deg, #F7FAF9 0%, #EEF7F4 45%, #FCFDFC 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     HEADER / NAV
+  ═══════════════════════════════════════════════════════ */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(247,250,249,0.85);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .nav-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .nav-title { font-size: .95rem; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+  .nav-title span { color: var(--primary); }
+  .nav-pill {
+    font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+    padding: 3px 9px; border-radius: 99px;
+    background: rgba(15,118,110,0.08); color: var(--primary);
+    border: 1px solid rgba(15,118,110,0.15);
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 20px;
+    font-size: .75rem; color: var(--muted);
+  }
+  .nav-right strong { color: var(--text); font-weight: 600; }
+  .nav-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  @media(max-width:640px) { .nav-right { display: none; } }
+
+  /* ═══════════════════════════════════════════════════════
+     WRAP
+  ═══════════════════════════════════════════════════════ */
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* ═══════════════════════════════════════════════════════
+     HERO
+  ═══════════════════════════════════════════════════════ */
+  .hero {
+    padding: 64px 0 48px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 48px;
+    align-items: center;
+  }
+  @media(max-width:820px) { .hero { grid-template-columns: 1fr; padding: 40px 0 32px; } }
+
+  .hero-eyebrow {
+    font-size: .72rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--primary); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 20px; height: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 99px;
+  }
+
+  .hero-h1 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700; line-height: 1.15;
+    letter-spacing: -.03em; color: var(--text);
+  }
+  .hero-h1 .em {
+    background: linear-gradient(120deg, var(--primary) 0%, var(--secondary) 60%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    margin-top: 18px; font-size: .95rem; color: var(--muted);
+    line-height: 1.7; max-width: 600px;
+  }
+
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; max-width: 600px; }
+  .hero-tag {
+    font-size: .72rem; font-weight: 500; padding: 5px 12px; border-radius: 99px;
+    background: var(--surface-s); border: 1px solid var(--border);
+    color: var(--muted); backdrop-filter: blur(8px);
+    transition: all .2s;
+  }
+  .hero-tag:hover { color: var(--primary); border-color: rgba(15,118,110,0.25); background: rgba(255,255,255,0.9); }
+  .hero-tag.hi { background: rgba(15,118,110,0.07); color: var(--primary); border-color: rgba(15,118,110,0.2); }
+
+  /* ── Preview card ── */
+  .preview-card {
+    background: var(--surface);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border-s);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-lg);
+    position: relative; overflow: hidden;
+  }
+  .preview-card::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(94,234,212,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .preview-card-label {
+    font-size: .7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); margin-bottom: 20px;
+  }
+  .preview-ring-wrap {
+    position: relative; width: 140px; height: 140px;
+    margin: 0 auto 18px;
+  }
+  .preview-ring-wrap svg { width: 140px; height: 140px; display: block; }
+
+  /* SVG ring */
+  .ring-svg { overflow: visible; }
+  .ring-track { fill: none; stroke: rgba(15,118,110,0.10); stroke-width: 8; }
+  .ring-progress {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 251.2;
+    stroke-dashoffset: 62.8;
+    transform-origin: center;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);
+  }
+  /* Absolutely-positioned text center — no foreignObject */
+  .ring-inner {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .ring-score {
+    font-size: 1.75rem; font-weight: 700;
+    color: var(--text); font-family: var(--mono);
+    line-height: 1; letter-spacing: -.02em;
+  }
+  .ring-grade { font-size: .7rem; color: var(--primary); font-weight: 600; margin-top: 3px; }
+
+  .preview-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .preview-meta-item {
+    background: rgba(15,118,110,0.04); border-radius: var(--r-sm);
+    padding: 10px 12px; border: 1px solid var(--border);
+  }
+  .preview-meta-item .pm-label { font-size: .68rem; color: var(--muted); font-weight: 500; }
+  .preview-meta-item .pm-val { font-size: .9rem; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+  /* ═══════════════════════════════════════════════════════
+     STAT CARDS
+  ═══════════════════════════════════════════════════════ */
+  .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 40px; }
+  @media(max-width:560px) { .stats { grid-template-columns: 1fr; } }
+
+  .stat-card {
+    background: var(--surface-s); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 22px 24px;
+    transition: transform .25s, box-shadow .25s;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .stat-num {
+    font-family: var(--mono); font-size: 2rem; font-weight: 600;
+    color: var(--primary); line-height: 1;
+  }
+  .stat-label { font-size: .8rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  .stat-desc { font-size: .72rem; color: var(--muted-l); margin-top: 3px; }
+
+  /* ═══════════════════════════════════════════════════════
+     FORM
+  ═══════════════════════════════════════════════════════ */
+  .form-section { margin-bottom: 40px; }
+  .section-header { margin-bottom: 24px; }
+  .section-header h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+  .section-header p { font-size: .83rem; color: var(--muted); margin-top: 4px; }
+
+  .glass-card {
+    background: var(--surface);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--border-s);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media(max-width:720px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:480px) { .form-grid { grid-template-columns: 1fr; } }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  @media(max-width:720px) { .span2,.span3 { grid-column: span 2; } }
+  @media(max-width:480px) { .span2,.span3 { grid-column: span 1; } }
+
+  /* group headings inside form */
+  .form-group-head {
+    grid-column: 1 / -1;
+    font-size: .68rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .09em; color: var(--primary);
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(15,118,110,0.12);
+    margin-bottom: 4px;
+  }
+  .form-divider { grid-column: 1 / -1; height: 1px; background: var(--border); margin: 6px 0; }
+
+  /* ── Field ── */
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label {
+    font-size: .78rem; font-weight: 500; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Select */
+  select {
+    width: 100%; padding: 10px 14px;
+    background: rgba(255,255,255,0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border: 1.5px solid rgba(15,118,110,0.14); border-radius: var(--r-sm);
+    color: var(--text); font-family: var(--sans); font-size: .88rem;
+    appearance: none; cursor: pointer; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    padding-right: 36px;
+  }
+  select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.10); }
+
+  /* Slider */
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-track-wrap { flex: 1; position: relative; height: 20px; display: flex; align-items: center; }
+  input[type=range] {
+    width: 100%; height: 5px; border: none; outline: none; cursor: pointer;
+    -webkit-appearance: none; border-radius: 99px;
+    background: linear-gradient(90deg, var(--primary) var(--pct,50%), rgba(15,118,110,0.12) var(--pct,50%));
+    transition: background .1s;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: white; border: 2.5px solid var(--primary);
+    box-shadow: 0 1px 6px rgba(15,118,110,0.25); cursor: grab;
+    transition: transform .15s, box-shadow .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.2); }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; border: 2.5px solid var(--primary);
+    box-shadow: 0 1px 6px rgba(15,118,110,0.25); cursor: grab;
+  }
+  .slider-val {
+    font-family: var(--mono); font-size: .85rem; color: var(--primary);
+    font-weight: 600; min-width: 44px; text-align: right;
+  }
+
+  /* Toggle */
+  .toggle-group { display: flex; gap: 0; border-radius: var(--r-sm); overflow: hidden; border: 1.5px solid rgba(15,118,110,0.14); background: rgba(255,255,255,0.6); }
+  .toggle-group input[type=radio] { display: none; }
+  .toggle-group label {
+    flex: 1; text-align: center; padding: 9px 8px;
+    font-size: .83rem; font-weight: 500; color: var(--muted);
+    cursor: pointer; transition: all .2s;
+    margin: 0; border-right: 1px solid rgba(15,118,110,0.10);
+    user-select: none;
+  }
+  .toggle-group label:last-of-type { border-right: none; }
+  .toggle-group input[type=radio]:checked + label {
+    background: var(--primary); color: white;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  /* ─ CTA ─ */
+  .cta-row { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .btn-predict {
+    flex: 1; padding: 13px 24px;
+    background: linear-gradient(135deg, var(--primary) 0%, #0D9488 100%);
+    color: white; border: none; border-radius: var(--r-sm);
+    font-family: var(--sans); font-size: .9rem; font-weight: 600;
+    cursor: pointer; letter-spacing: .01em;
+    transition: opacity .2s, transform .12s, box-shadow .2s;
+    box-shadow: 0 2px 12px rgba(15,118,110,0.30);
+    position: relative; overflow: hidden;
+  }
+  .btn-predict::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .btn-predict:hover { opacity: .92; box-shadow: 0 4px 20px rgba(15,118,110,0.38); transform: translateY(-1px); }
+  .btn-predict:active { transform: scale(.99); }
+  .btn-predict:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ═══════════════════════════════════════════════════════
+     RESULT
+  ═══════════════════════════════════════════════════════ */
+  #result { display: none; margin-bottom: 40px; }
+
+  .result-grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  @media(max-width:720px) { .result-grid { grid-template-columns: 1fr; } }
+
+  /* Score ring panel */
+  .score-panel {
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-s);
+    border-radius: var(--r-xl);
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .score-panel-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  .result-ring-wrap { position: relative; width: 160px; height: 160px; }
+  .result-ring-wrap svg { width: 160px; height: 160px; }
+  .result-ring-inner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .result-score-num {
+    font-family: var(--mono); font-size: 2.2rem; font-weight: 700;
+    color: var(--text); line-height: 1;
+  }
+  .result-score-sub { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+
+  .grade-badge {
+    padding: 5px 18px; border-radius: 99px;
+    font-size: .85rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .grade-A-plus { background: rgba(124,58,237,0.08); color: #7C3AED; }
+  .grade-A      { background: var(--success-l); color: var(--success); }
+  .grade-B      { background: rgba(37,99,235,0.08); color: var(--info); }
+  .grade-C      { background: var(--warn-l); color: var(--warn); }
+  .grade-D      { background: rgba(234,88,12,0.08); color: #EA580C; }
+  .grade-F      { background: var(--error-l); color: var(--error); }
+
+  .pf-tag {
+    font-size: .75rem; font-weight: 600; padding: 4px 14px; border-radius: 99px;
+  }
+  .pf-pass { background: var(--success-l); color: var(--success); }
+  .pf-fail { background: var(--error-l); color: var(--error); }
+
+  .conf-text { font-size: .75rem; color: var(--muted); font-family: var(--mono); }
+
+  /* Right side of result */
+  .result-right { display: flex; flex-direction: column; gap: 16px; }
+
+  .result-card {
+    background: var(--surface-s); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .result-card-title {
+    font-size: .7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); margin-bottom: 14px;
+  }
+
+  /* Metric rows */
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .metric-row:last-child { border: none; padding-bottom: 0; }
+  .metric-k { font-size: .83rem; color: var(--muted); }
+  .metric-v { font-size: .85rem; font-weight: 600; color: var(--text); text-align: right; }
+
+  /* Tips */
+  .tip-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; border-radius: var(--r-sm);
+    background: rgba(15,118,110,0.04);
+    border: 1px solid rgba(15,118,110,0.10);
+    font-size: .85rem; line-height: 1.55; color: var(--text);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .tip-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .tip-card + .tip-card { margin-top: 8px; }
+  .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { flex: 1; }
+
+  /* Fade-in */
+  .fade-in { animation: fadeUp .45s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .fade-in:nth-child(1) { animation-delay: 0ms; }
+  .fade-in:nth-child(2) { animation-delay: 80ms; }
+  .fade-in:nth-child(3) { animation-delay: 160ms; }
+  .tip-card { opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
+  .tip-card.visible { opacity: 1; transform: none; }
+
+  /* ═══════════════════════════════════════════════════════
+     ABOUT
+  ═══════════════════════════════════════════════════════ */
+  .about-section { margin-bottom: 60px; }
+  .about-inner {
+    background: var(--surface-s); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 36px 40px;
+    box-shadow: var(--shadow-sm);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  }
+  @media(max-width:640px) { .about-inner { grid-template-columns: 1fr; padding: 24px; gap: 24px; } }
+  .about-kicker { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--primary); margin-bottom: 10px; }
+  .about-h { font-size: 1.1rem; font-weight: 700; color: var(--text); letter-spacing: -.02em; margin-bottom: 14px; }
+  .about-p { font-size: .875rem; color: var(--muted); line-height: 1.75; }
+  .about-p + .about-p { margin-top: 12px; }
+  .stack-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .stack-tag {
+    font-size: .73rem; font-weight: 500; padding: 4px 12px; border-radius: 99px;
+    background: rgba(15,118,110,0.07); color: var(--primary);
+    border: 1px solid rgba(15,118,110,0.15);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════════════════ */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0; margin-bottom: 0;
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    font-size: .75rem; color: var(--muted);
+  }
+  footer a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+  /* ═══════════════════════════════════════════════════════
+     PLACEHOLDER
+  ═══════════════════════════════════════════════════════ */
+  .placeholder-card {
+    background: var(--surface); border: 1px dashed rgba(15,118,110,0.2);
+    border-radius: var(--r-xl); padding: 48px 24px;
+    text-align: center; margin-bottom: 40px;
+  }
+  .placeholder-icon { font-size: 2rem; margin-bottom: 12px; opacity: .5; }
+  .placeholder-text { font-size: .88rem; color: var(--muted); max-width: 320px; margin: 0 auto; line-height: 1.6; }
+
+  @media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-logo">🎓</div>
+    <span class="nav-title">Grade<span>IQ</span></span>
+    <span class="nav-pill">ML Project</span>
+  </div>
+  <div class="nav-right">
+    <span>Ridge Regression</span>
+    <div class="nav-dot"></div>
+    <span><strong>5,000</strong> Students</span>
+    <div class="nav-dot"></div>
+    <span>R² <strong>0.87</strong></span>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Educational Data Insights</div>
+    <h1 class="hero-h1">
+      Understanding how everyday habits influence
+      <span class="em">academic performance.</span>
+    </h1>
+    <p class="hero-sub">
+      This project explores whether study behaviour, attendance patterns, and
+      educational support can meaningfully predict student outcomes
+      using machine learning.
+    </p>
+    <div class="hero-tags">
+      <span class="hero-tag hi">Python</span>
+      <span class="hero-tag hi">scikit-learn</span>
+      <span class="hero-tag hi">FastAPI</span>
+      <span class="hero-tag">Kaggle Dataset</span>
+      <span class="hero-tag">R² 0.87</span>
+      <span class="hero-tag">MAE ±3.8</span>
+    </div>
+  </div>
+
+  <!-- Preview card -->
+  <div class="preview-card">
+    <div class="preview-card-label">Sample Prediction</div>
+    <div class="preview-ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100" width="140" height="140">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#0F766E"/>
+            <stop offset="100%" stop-color="#5EEAD4"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="50" cy="50" r="40"/>
+        <circle class="ring-progress" id="previewRing" cx="50" cy="50" r="40"/>
+      </svg>
+      <div class="ring-inner">
+        <div class="ring-score">80.0</div>
+        <div class="ring-grade">Grade B</div>
+      </div>
+    </div>
+    <div class="preview-meta">
+      <div class="preview-meta-item">
+        <div class="pm-label">Performance</div>
+        <div class="pm-val">Good</div>
+      </div>
+      <div class="preview-meta-item">
+        <div class="pm-label">Result</div>
+        <div class="pm-val" style="color:var(--success)">Pass ✓</div>
+      </div>
+      <div class="preview-meta-item">
+        <div class="pm-label">Confidence</div>
+        <div class="pm-val">76–84</div>
+      </div>
+      <div class="preview-meta-item">
+        <div class="pm-label">Model R²</div>
+        <div class="pm-val">0.87</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     STATS
+═══════════════════════════════════════════════════════ -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num">5,000+</div>
+    <div class="stat-label">Student Records</div>
+    <div class="stat-desc">Real Kaggle dataset, Classes 9–12</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">0.87</div>
+    <div class="stat-label">R² Score</div>
+    <div class="stat-desc">Ridge Regression, 5-fold CV</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">±3.8</div>
+    <div class="stat-label">MAE (pts)</div>
+    <div class="stat-desc">Mean absolute prediction error</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     FORM
+═══════════════════════════════════════════════════════ -->
+<section class="form-section">
+  <div class="section-header">
+    <h2>Enter student details</h2>
+    <p>Adjust the values below to reflect your actual study habits and background.</p>
+  </div>
+
+  <div class="glass-card">
+    <div class="form-grid">
+
+      <!-- Group: Background -->
+      <div class="form-group-head">Student Background</div>
+
+      <div class="field">
+        <label for="age">Age</label>
+        <div class="slider-row">
+          <div class="slider-track-wrap">
+            <input type="range" id="age" min="14" max="19" value="17"
+                   oninput="syncSlider(this,'ageVal','14','19','','')"/>
+          </div>
+          <span class="slider-val" id="ageVal">17</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cls">Class / Grade</label>
+        <select id="cls">
+          <option value="9">Class 9</option>
+          <option value="10">Class 10</option>
+          <option value="11" selected>Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <div class="toggle-group">
+          <input type="radio" name="gender" id="gFemale" value="Female" checked/>
+          <label for="gFemale">Female</label>
+          <input type="radio" name="gender" id="gMale" value="Male"/>
+          <label for="gMale">Male</label>
+        </div>
+      </div>
+
+      <div class="field span2">
+        <label for="edu">Parent's Education Level</label>
+        <select id="edu">
+          <option value="High School">High School</option>
+          <option value="Graduate" selected>Graduate</option>
+          <option value="Postgraduate">Postgraduate</option>
+        </select>
+      </div>
+
+      <!-- Group: Study Habits -->
+      <div class="form-group-head">Study Habits &amp; Attendance</div>
+
+      <div class="field span2">
+        <label for="study">Study Hours per Day</label>
+        <div class="slider-row">
+          <div class="slider-track-wrap">
+            <input type="range" id="study" min="0.5" max="6" step="0.5" value="3.5"
+                   oninput="syncSlider(this,'studyVal','0.5','6','','h')"/>
+          </div>
+          <span class="slider-val" id="studyVal">3.5h</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="attend">Attendance %</label>
+        <div class="slider-row">
+          <div class="slider-track-wrap">
+            <input type="range" id="attend" min="50" max="100" value="78"
+                   oninput="syncSlider(this,'attendVal','50','100','','%')"/>
+          </div>
+          <span class="slider-val" id="attendVal">78%</span>
+        </div>
+      </div>
+
+      <div class="field span3">
+        <label for="prev">Previous Year Score</label>
+        <div class="slider-row">
+          <div class="slider-track-wrap">
+            <input type="range" id="prev" min="40" max="95" value="70"
+                   oninput="syncSlider(this,'prevVal','40','95','','')"/>
+          </div>
+          <span class="slider-val" id="prevVal">70</span>
+        </div>
+      </div>
+
+      <!-- Group: Resources -->
+      <div class="form-group-head">Educational Support</div>
+
+      <div class="field">
+        <label>Internet Access at Home</label>
+        <div class="toggle-group">
+          <input type="radio" name="internet" id="iYes" value="Yes" checked/>
+          <label for="iYes">Yes</label>
+          <input type="radio" name="internet" id="iNo" value="No"/>
+          <label for="iNo">No</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Extracurricular Activities</label>
+        <div class="toggle-group">
+          <input type="radio" name="extra" id="eYes" value="Yes" checked/>
+          <label for="eYes">Yes</label>
+          <input type="radio" name="extra" id="eNo" value="No"/>
+          <label for="eNo">No</label>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-row">
+        <button class="btn-predict" id="predictBtn" onclick="predict()">
+          Predict Academic Score →
+        </button>
+      </div>
+
+    </div><!-- /form-grid -->
+  </div><!-- /glass-card -->
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     PLACEHOLDER (hidden after first prediction)
+═══════════════════════════════════════════════════════ -->
+<div class="placeholder-card" id="placeholder">
+  <div class="placeholder-icon">📊</div>
+  <p class="placeholder-text">
+    Fill in your details above and click <strong>Predict Academic Score</strong>
+    to see how your habits and background map to expected performance.
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     RESULT
+═══════════════════════════════════════════════════════ -->
+<div id="result">
+  <div class="result-grid">
+
+    <!-- Left: Score ring -->
+    <div class="score-panel fade-in">
+      <div class="score-panel-label">Predicted Score</div>
+      <div class="result-ring-wrap">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="resultRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"   stop-color="#0F766E"/>
+              <stop offset="60%"  stop-color="#14B8A6"/>
+              <stop offset="100%" stop-color="#5EEAD4"/>
+            </linearGradient>
+          </defs>
+          <circle fill="none" stroke="rgba(15,118,110,0.09)" stroke-width="8" cx="50" cy="50" r="40"/>
+          <circle id="resultRing" fill="none" stroke="url(#resultRingGrad)"
+            stroke-width="8" stroke-linecap="round"
+            cx="50" cy="50" r="40"
+            stroke-dasharray="251.2" stroke-dashoffset="251.2"
+            transform="rotate(-90 50 50)"
+            style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)"/>
+        </svg>
+        <div class="result-ring-inner">
+          <div class="result-score-num" id="resultScoreNum">0</div>
+          <div class="result-score-sub">out of 100</div>
+        </div>
+      </div>
+      <div id="resultGradeBadge" class="grade-badge grade-B">B · Good</div>
+      <div id="resultPF" class="pf-tag pf-pass">Pass</div>
+      <div id="resultConf" class="conf-text">—</div>
+    </div>
+
+    <!-- Right: details + tips -->
+    <div class="result-right">
+
+      <div class="result-card fade-in">
+        <div class="result-card-title">Model Metrics</div>
+        <div class="metric-row"><span class="metric-k">Performance Level</span><span class="metric-v" id="rPerfLevel">—</span></div>
+        <div class="metric-row"><span class="metric-k">R² Score</span><span class="metric-v" id="rR2">—</span></div>
+        <div class="metric-row"><span class="metric-k">Mean Absolute Error</span><span class="metric-v">±3.8 pts</span></div>
+        <div class="metric-row"><span class="metric-k">Training Dataset</span><span class="metric-v">5,000 students</span></div>
+        <div class="metric-row"><span class="metric-k">Algorithm</span><span class="metric-v">Ridge Regression</span></div>
+      </div>
+
+      <div class="result-card fade-in">
+        <div class="result-card-title">Personalised Recommendations</div>
+        <div id="tipsBox"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ABOUT
+═══════════════════════════════════════════════════════ -->
+<section class="about-section">
+  <div class="about-inner">
+    <div>
+      <div class="about-kicker">Why I Built This</div>
+      <h2 class="about-h">From notebooks to a deployed ML system</h2>
+      <p class="about-p">
+        As a Computer Science student, I wanted to move beyond training models in notebooks
+        and understand how machine learning systems are designed end-to-end. This project
+        challenged me to work with real-world educational data, build a preprocessing pipeline,
+        evaluate competing models, expose predictions through a FastAPI backend, and design
+        an interface that translates technical outputs into meaningful insights.
+      </p>
+      <p class="about-p">
+        Rather than relying on subject test scores — which can introduce data leakage —
+        the model focuses on behavioural and environmental factors such as study habits,
+        attendance, and access to educational support. The goal was not to determine a
+        student's potential, but to explore whether everyday academic patterns can help
+        explain educational outcomes.
+      </p>
+      <p class="about-p">
+        One of the most important decisions in this project was avoiding data leakage
+        by excluding subject scores from the prediction inputs.
+      </p>
+    </div>
+    <div>
+      <div class="about-kicker">Technical Stack</div>
+      <h2 class="about-h">Built with production-grade tools</h2>
+      <p class="about-p">
+        The preprocessing pipeline uses <strong>StandardScaler</strong> for numerical
+        normalisation and <strong>OneHotEncoder</strong> for categorical features,
+        wrapped in a <strong>scikit-learn ColumnTransformer</strong>. Ridge Regression
+        was selected after comparing Linear Regression and Gradient Boosting across 5-fold
+        cross-validation. The final model achieves R² = 0.87 with MAE ±3.8 points.
+      </p>
+      <div class="stack-list">
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">pandas</span>
+        <span class="stack-tag">scikit-learn</span>
+        <span class="stack-tag">FastAPI</span>
+        <span class="stack-tag">Ridge Regression</span>
+        <span class="stack-tag">OneHotEncoder</span>
+        <span class="stack-tag">Kaggle Dataset</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <p>Built by <strong>Bhavana</strong> &nbsp;·&nbsp; B.Tech Computer Science Engineering Student &nbsp;·&nbsp; Kaggle Dataset (5,000 records)</p>
+    <p><a href="https://github.com" target="_blank">View on GitHub →</a></p>
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+/* ── Config ─────────────────────────────────────────────────────────────── */
+const API = window.location.hostname === "localhost"
+    ? "http://localhost:8000": "";
+
+/* ── Slider sync ────────────────────────────────────────────────────────── */
+function syncSlider(el, valId, min, max, prefix, suffix) {
+  const pct = ((+el.value - +min) / (+max - +min) * 100).toFixed(1);
+  el.style.setProperty('--pct', pct + '%');
+  const raw = parseFloat(el.value);
+  const disp = Number.isInteger(raw) ? raw : raw.toFixed(1);
+  document.getElementById(valId).textContent = prefix + disp + suffix;
+}
+
+// Init all sliders on load
+(function initSliders() {
+  const configs = [
+    { id:'age',    valId:'ageVal',    min:'14', max:'19',  suffix:'' },
+    { id:'study',  valId:'studyVal',  min:'0.5',max:'6',   suffix:'h' },
+    { id:'attend', valId:'attendVal', min:'50', max:'100', suffix:'%' },
+    { id:'prev',   valId:'prevVal',   min:'40', max:'95',  suffix:'' },
+  ];
+  configs.forEach(c => {
+    const el = document.getElementById(c.id);
+    if (el) syncSlider(el, c.valId, c.min, c.max, '', c.suffix);
+  });
+})();
+
+/* ── Animated counter ───────────────────────────────────────────────────── */
+function animateCount(el, target, duration = 900) {
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+    el.textContent = (eased * target).toFixed(1);
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = target.toFixed(1);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ── Ring animation ─────────────────────────────────────────────────────── */
+function animateRing(ringEl, pct, duration = 900) {
+  const circumference = 251.2;
+  const target = circumference - (pct / 100) * circumference;
+  // Start from empty
+  ringEl.style.transition = 'none';
+  ringEl.style.strokeDashoffset = circumference;
+  // Force reflow then animate
+  void ringEl.getBoundingClientRect();
+  ringEl.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(.4,0,.2,1)`;
+  ringEl.style.strokeDashoffset = target;
+}
+
+/* ── Grade helpers ──────────────────────────────────────────────────────── */
+const GRADE_CLASS = {
+  'A+':'grade-A-plus', A:'grade-A', B:'grade-B', C:'grade-C', D:'grade-D', F:'grade-F'
+};
+const TIP_ICONS = ['💡', '📚', '🎯', '✏️', '🔍'];
+
+/* ── Predict ────────────────────────────────────────────────────────────── */
+async function predict() {
+  const btn = document.getElementById('predictBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Predicting…';
+
+  const payload = {
+    Age:                        parseInt(document.getElementById('age').value),
+    Class:                      parseInt(document.getElementById('cls').value),
+    Study_Hours_Per_Day:        parseFloat(document.getElementById('study').value),
+    Attendance_Percentage:      parseInt(document.getElementById('attend').value),
+    Previous_Year_Score:        parseInt(document.getElementById('prev').value),
+    Gender:                     document.querySelector('input[name="gender"]:checked').value,
+    Parental_Education:         document.getElementById('edu').value,
+    Internet_Access:            document.querySelector('input[name="internet"]:checked').value,
+    Extracurricular_Activities: document.querySelector('input[name="extra"]:checked').value,
+  };
+
+  try {
+    const res = await fetch(`${API}/api/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Prediction failed');
+    renderResult(await res.json());
+ } catch (e) {
+  console.error("Backend unavailable:", e);
+
+  alert(
+    "Prediction service is temporarily unavailable. Showing demo prediction."
+  );
+
+  renderResult(demoResult(payload));
+} finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Predict Academic Score →';
+  }
+}
+
+/* ── Demo fallback (no backend) ─────────────────────────────────────────── */
+function demoResult(p) {
+  // Rough linear model approximation
+  let score = 40
+    + (p.Study_Hours_Per_Day / 6) * 20
+    + (p.Attendance_Percentage / 100) * 15
+    + (p.Previous_Year_Score / 95) * 20
+    + (p.Internet_Access === 'Yes' ? 2 : 0)
+    + (p.Extracurricular_Activities === 'Yes' ? 1 : 0)
+    + ({'High School': 0, 'Graduate': 1, 'Postgraduate': 2}[p.Parental_Education] || 0);
+  score = Math.min(100, Math.max(35, score + (Math.random() * 4 - 2)));
+
+  const g = score >= 90 ? ['A+','Excellent'] : score >= 80 ? ['A','Very Good'] :
+            score >= 70 ? ['B','Good']  : score >= 60 ? ['C','Average'] :
+            score >= 50 ? ['D','Below Average'] : ['F','Poor'];
+
+  const tips = [];
+  if (p.Attendance_Percentage < 75) tips.push('Your attendance is below 75%. Regular class participation fills gaps self-study cannot.');
+  if (p.Study_Hours_Per_Day < 2) tips.push('Try to study at least 2–3 hours daily — even incremental increases compound over a semester.');
+  if (p.Previous_Year_Score < 60) tips.push('Your previous score suggests foundational gaps. Consider targeted revision or academic support.');
+  if (p.Internet_Access === 'No') tips.push('Without internet access, lean on library resources and peer study groups for supplementary material.');
+  if (!tips.length) tips.push('Your habits are solid. Maintain this consistency leading into assessments.');
+
+  return {
+    predicted_score: Math.round(score * 10) / 10,
+    grade_letter: g[0], performance_level: g[1],
+    pass_fail: score >= 50 ? 'Pass' : 'Fail',
+    confidence_range: { low: (score - 3.8).toFixed(1), high: (score + 3.8).toFixed(1) },
+    tips: tips.slice(0, 3),
+    r2_score: 0.8727,
+  };
+}
+
+/* ── Render result ──────────────────────────────────────────────────────── */
+function renderResult(d) {
+  // Show result, hide placeholder
+  document.getElementById('placeholder').style.display = 'none';
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = 'block';
+
+  // Score ring + counter
+  const scoreNum = document.getElementById('resultScoreNum');
+  animateCount(scoreNum, d.predicted_score, 900);
+  animateRing(document.getElementById('resultRing'), d.predicted_score, 900);
+
+  // Grade badge
+  const badge = document.getElementById('resultGradeBadge');
+  badge.textContent = `${d.grade_letter}  ·  ${d.performance_level}`;
+  badge.className = `grade-badge ${GRADE_CLASS[d.grade_letter] || 'grade-C'}`;
+
+  // Pass/Fail
+  const pf = document.getElementById('resultPF');
+  pf.textContent = d.pass_fail;
+  pf.className = `pf-tag ${d.pass_fail === 'Pass' ? 'pf-pass' : 'pf-fail'}`;
+
+  // Confidence range
+  document.getElementById('resultConf').textContent =
+    `Confidence: ${d.confidence_range.low} – ${d.confidence_range.high}`;
+
+  // Metrics
+  document.getElementById('rPerfLevel').textContent = d.performance_level;
+  document.getElementById('rR2').textContent = d.r2_score.toFixed(4);
+
+  // Tips with staggered slide-up
+  const tipsBox = document.getElementById('tipsBox');
+  tipsBox.innerHTML = d.tips.map((tip, i) =>
+    `<div class="tip-card" style="transition-delay:${i * 120}ms">
+       <span class="tip-icon">${TIP_ICONS[i] || '💡'}</span>
+       <span class="tip-text">${tip}</span>
+     </div>`
+  ).join('');
+
+  // Trigger tip animations
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      tipsBox.querySelectorAll('.tip-card').forEach(el => el.classList.add('visible'));
+    });
+  });
+
+  // Fade-in result cards
+  resultEl.querySelectorAll('.fade-in').forEach((el, i) => {
+    el.style.animationDelay = `${i * 80}ms`;
+    el.style.animationName = 'none';
+    void el.offsetWidth;
+    el.style.animationName = '';
+  });
+
+  // Scroll to result
+  setTimeout(() => resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>
