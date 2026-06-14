@@ -861,7 +861,7 @@
 <footer>
   <div class="footer-inner">
     <p>Built by <strong>Bhavana</strong> &nbsp;·&nbsp; B.Tech Computer Science Engineering Student &nbsp;·&nbsp; Kaggle Dataset (5,000 records)</p>
-    <p><a href="https://github.com" target="_blank">View on GitHub →</a></p>
+    <p><a href="https://github.com/the-Bhavana/student-performance-predictor" target="_blank">View on GitHub →</a></p>
   </div>
 </footer>
 
@@ -897,19 +897,6 @@ function syncSlider(el, valId, min, max, prefix, suffix) {
     if (el) syncSlider(el, c.valId, c.min, c.max, '', c.suffix);
   });
 })();
-
-/* ── Animated counter ───────────────────────────────────────────────────── */
-function animateCount(el, target, duration = 900) {
-  const start = performance.now();
-  function tick(now) {
-    const t = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
-    el.textContent = (eased * target).toFixed(1);
-    if (t < 1) requestAnimationFrame(tick);
-    else el.textContent = target.toFixed(1);
-  }
-  requestAnimationFrame(tick);
-}
 
 /* ── Ring animation ─────────────────────────────────────────────────────── */
 function animateRing(ringEl, pct, duration = 900) {
@@ -1010,9 +997,13 @@ function renderResult(d) {
   const resultEl = document.getElementById('result');
   resultEl.style.display = 'block';
 
-  // Score ring + counter
+  // Score number — set instantly so it always matches the badge/tips below
+  // (previously this counted up over 900ms, which could show a mismatched
+  // in-between number if a screenshot/recording caught it mid-animation)
   const scoreNum = document.getElementById('resultScoreNum');
-  animateCount(scoreNum, d.predicted_score, 900);
+  scoreNum.textContent = d.predicted_score.toFixed(1);
+
+  // Ring fill animation (purely decorative, safe to animate)
   animateRing(document.getElementById('resultRing'), d.predicted_score, 900);
 
   // Grade badge
